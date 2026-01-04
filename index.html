@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TM Image Test</title>
+
+  <!-- OFFICIAL STABLE LIBRARIES -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+</head>
+
+<body>
+  <h2>Teachable Machine Image Model</h2>
+
+  <button onclick="init()">Start Camera</button>
+  <p id="status">Waiting to start</p>
+  <div id="webcam-container"></div>
+
+<script>
+  const URL = "https://teachablemachine.withgoogle.com/models/pyAkC98Rj/";
+
+  let model, webcam;
+
+  async function init() {
+    document.getElementById("status").innerText = "Loading model...";
+
+    try {
+      model = await tmImage.load(
+        URL + "model.json",
+        URL + "metadata.json"
+      );
+
+      webcam = new tmImage.Webcam(224, 224, true);
+      await webcam.setup();
+      await webcam.play();
+
+      document.getElementById("webcam-container").appendChild(webcam.canvas);
+      document.getElementById("status").innerText = "Model loaded ✔";
+
+      window.requestAnimationFrame(loop);
+    } catch (err) {
+      document.getElementById("status").innerText = "ERROR – check console";
+      console.error(err);
+      alert("Error loading model");
+    }
+  }
+
+  async function loop() {
+    webcam.update();
+    await model.predict(webcam.canvas);
+    window.requestAnimationFrame(loop);
+  }
+</script>
+
+</body>
+</html>
